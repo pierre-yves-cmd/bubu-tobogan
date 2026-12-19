@@ -1,34 +1,222 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>HYPERSLIDE</title>
-<style>
-@font-face{font-family:race;src:url(title.woff2)}
-*{box-sizing:border-box;touch-action:none;user-select:none}
-body{margin:0;background:#113361;color:white;font:700 15px Arial;overflow:hidden}
-canvas,main,aside{position:fixed;inset:0}
-main{background:linear-gradient(90deg,#081636ef,transparent 68%);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:6vw;gap:14px}
-h1,h2,button,strong{font:clamp(20px,3vh,32px) race;text-transform:uppercase;margin:0}
-h1{font-size:min(10vw,16vh);line-height:.84;letter-spacing:-.04em;text-shadow:0 6px #0e2656;transform:rotate(-4deg);margin:1vh 0 3vh}
-h2{font-size:clamp(36px,8vh,90px)}
-b,small{color:#edff49}
-small{font:900 12px Arial;letter-spacing:2px;text-transform:uppercase}
-button,article{background:#0b2145e6;border:1px solid #ffffff50;color:white;padding:9px 20px;border-radius:12px;cursor:pointer}
-button:hover,button:focus-visible{border-color:white;filter:brightness(1.16)}
-#play,#power.ready{background:#edff49;color:#091c40;box-shadow:0 5px #96ad20}
-#play{font-size:clamp(26px,4.7vh,46px);width:min(330px,87vw);text-align:left;padding:9px 24px}
-nav{position:fixed;right:3vw;top:3vh;display:flex;gap:6px}
-nav button{font-size:19px;padding:9px 14px}
-p{margin:0;line-height:1.55;max-width:min(440px,88vw);text-shadow:0 1px 5px #081633}
-article{position:absolute;left:3vw;top:3vh;font-size:13px;padding:10px 15px}
-#hint,#flash{position:absolute;left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 2px 6px #14244b}
-#hint{bottom:5%;background:#081936cc;padding:10px;border-radius:10px}
-#flash{top:26%;font:clamp(24px,5vh,55px) race;text-transform:uppercase;color:#edff49}
-#power,#stick{position:absolute;bottom:6%;right:5%;height:90px;width:90px;border-radius:50%;font-size:18px;padding:0}
-#stick{left:5%;background:#11224566;border:2px solid #fff9;display:grid;place-items:center}
-i{background:white;border-radius:50%;width:36px;height:36px}
-progress{accent-color:#eaff33;width:100px}
-[hidden]{display:none}
-@media(pointer:fine){#stick{display:none}}
-@media(max-width:680px){main{justify-content:flex-end;padding-bottom:7vh;background:linear-gradient(0deg,#07193af5,transparent 90%)}h1{font-size:18vw}#hint{bottom:22%;width:90%}article{font-size:11px}}
-@media(max-height:520px){main{gap:6px;padding:3vw;font-size:12px}button{padding:5px 12px}h1{margin:0 0 8px}#hint{font-size:12px}#flash{top:34%}}
-</style>
-<body><main id="menu">HYPERSLIDE · WebGL…</main><aside id="hud" hidden><article id="stats"></article><div id="flash"></div><div id="hint"></div><div id="stick"><i></i></div><button id="power">FLOW</button></aside><nav id="nav"></nav>
-<script type="module" src="game.js"></script>
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  /><title>HYPERSLIDE</title>
+  <style>
+    @font-face {
+      font-family: race;
+      src: url(title.woff2);
+    }
+    * {
+      box-sizing: border-box;
+      touch-action: none;
+      user-select: none;
+    }
+    body {
+      margin: 0;
+      background: #113361;
+      color: white;
+      font: 700 15px Arial;
+      overflow: hidden;
+    }
+    canvas,
+    main,
+    aside {
+      position: fixed;
+      inset: 0;
+    }
+    main {
+      background: linear-gradient(90deg, #081636ef, transparent 68%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 6vw;
+      gap: 14px;
+    }
+    h1,
+    h2,
+    button,
+    strong {
+      font: clamp(20px, 3vh, 32px) race;
+      text-transform: uppercase;
+      margin: 0;
+    }
+    h1 {
+      font-size: min(10vw, 16vh);
+      line-height: 0.84;
+      letter-spacing: -0.04em;
+      text-shadow: 0 6px #0e2656;
+      transform: rotate(-4deg);
+      margin: 1vh 0 3vh;
+    }
+    h2 {
+      font-size: clamp(36px, 8vh, 90px);
+    }
+    b,
+    small {
+      color: #edff49;
+    }
+    small {
+      font: 900 12px Arial;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    button,
+    article {
+      background: #0b2145e6;
+      border: 1px solid #ffffff50;
+      color: white;
+      padding: 9px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    button:hover,
+    button:focus-visible {
+      border-color: white;
+      filter: brightness(1.16);
+    }
+    #play,
+    #power.ready {
+      background: #edff49;
+      color: #091c40;
+      box-shadow: 0 5px #96ad20;
+    }
+    #play {
+      font-size: clamp(26px, 4.7vh, 46px);
+      width: min(330px, 87vw);
+      text-align: left;
+      padding: 9px 24px;
+    }
+    nav {
+      position: fixed;
+      right: 3vw;
+      top: 3vh;
+      display: flex;
+      gap: 6px;
+    }
+    nav button {
+      font-size: 19px;
+      padding: 9px 14px;
+    }
+    p {
+      margin: 0;
+      line-height: 1.55;
+      max-width: min(440px, 88vw);
+      text-shadow: 0 1px 5px #081633;
+    }
+    article {
+      position: absolute;
+      left: 3vw;
+      top: 3vh;
+      font-size: 13px;
+      padding: 10px 15px;
+    }
+    #hint,
+    #flash {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      text-shadow: 0 2px 6px #14244b;
+    }
+    #hint {
+      bottom: 5%;
+      background: #081936cc;
+      padding: 10px;
+      border-radius: 10px;
+    }
+    #flash {
+      top: 26%;
+      font: clamp(24px, 5vh, 55px) race;
+      text-transform: uppercase;
+      color: #edff49;
+    }
+    #power,
+    #stick {
+      position: absolute;
+      bottom: 6%;
+      right: 5%;
+      height: 90px;
+      width: 90px;
+      border-radius: 50%;
+      font-size: 18px;
+      padding: 0;
+    }
+    #stick {
+      left: 5%;
+      background: #11224566;
+      border: 2px solid #fff9;
+      display: grid;
+      place-items: center;
+    }
+    i {
+      background: white;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+    }
+    progress {
+      accent-color: #eaff33;
+      width: 100px;
+    }
+    [hidden] {
+      display: none;
+    }
+    @media (pointer: fine) {
+      #stick {
+        display: none;
+      }
+    }
+    @media (max-width: 680px) {
+      main {
+        justify-content: flex-end;
+        padding-bottom: 7vh;
+        background: linear-gradient(0deg, #07193af5, transparent 90%);
+      }
+      h1 {
+        font-size: 18vw;
+      }
+      #hint {
+        bottom: 22%;
+        width: 90%;
+      }
+      article {
+        font-size: 11px;
+      }
+    }
+    @media (max-height: 520px) {
+      main {
+        gap: 6px;
+        padding: 3vw;
+        font-size: 12px;
+      }
+      button {
+        padding: 5px 12px;
+      }
+      h1 {
+        margin: 0 0 8px;
+      }
+      #hint {
+        font-size: 12px;
+      }
+      #flash {
+        top: 34%;
+      }
+    }
+  </style>
+  <body>
+    <main id="menu">HYPERSLIDE · WebGL…</main>
+    <aside id="hud" hidden>
+      <article id="stats"></article>
+      <div id="flash"></div>
+      <div id="hint"></div>
+      <div id="stick"><i></i></div>
+      <button id="power">FLOW</button>
+    </aside>
+    <nav id="nav"></nav>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>
