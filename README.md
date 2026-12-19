@@ -17,6 +17,10 @@ Suis le ruban jaune dans les six virages, saute sur la bande dorée et traverse 
 ![Descente](race.jpg)
 ![Vol](flight.jpg)
 
+Bubu danse sur la musique pendant environ huit secondes quand tu dépasses ton record local. Une égalité ne déclenche pas la danse. Rejouer coupe la musique.
+
+![Bubu fête un nouveau record](victory.jpg)
+
 ## Trouver sa trajectoire
 
 - Commence à tourner avant la corde, puis relâche pour éviter la paroi. La note dépend de toute la courbe. Sans impulsion, le départ en vol est automatique.
@@ -40,4 +44,4 @@ GitHub Pages publie la racine de la branche `gh-pages`. Après validation sur ma
 
 ## Crédits
 
-Géométries et sons générés par le jeu. Three.js r160 sous licence MIT (THREE-LICENSE). Barlow Condensed Black Italic de Jeremy Tribby, distribué par Fontsource sous licence OFL (FONT-LICENSE).
+Modèle 3D de Bubu adapté du visuel fourni. Extrait musical « Bubu Dudi Dam Dam » fourni pour la danse. Autres sons générés par le jeu. Three.js r160 sous licence MIT (THREE-LICENSE). Barlow Condensed Black Italic de Jeremy Tribby, distribué par Fontsource sous licence OFL (FONT-LICENSE).

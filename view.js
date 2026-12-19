@@ -39,22 +39,139 @@ function part(parent, x, y, z, w, h, b, color, geo = cube) {
 }
 const hero = new T.Group();
 scene.add(hero);
-for (let s of [-1, 1]) {
-  part(hero, 0.29 * s, 0.18, -0.29, 0.49, 0.5, 1.64, dark, ball);
-  part(hero, 0.3 * s, 0.22, -1, 0.46, 0.54, 0.52, red, ball);
-  part(hero, 0.73 * s, 0.74, 0.03, 0.48, 0.45, 1.25, red, ball).rotation.z =
-    s * 0.5;
-  part(hero, 0.8 * s, 0.69, 0.49, 0.41, 0.42, 0.46, dark, ball);
+const cocoa = 0x391d20,
+  cream = 0xfffaf7,
+  round = new T.SphereGeometry(0.5, 32, 24);
+function puff(parent, x, y, z, w, h, b, color = cream) {
+  const m = part(parent, x, y, z, w, h, b, color, round);
+  m.material.flatShading = false;
+  m.material.emissive.set(color).multiplyScalar(0.17);
+  return m;
 }
-part(hero, 0, 0.7, 0, 1.38, 1.52, 0.98, red, ball);
-part(hero, 0, 0.8, 0.44, 0.76, 0.88, 0.29, dark, ball);
-part(hero, 0, 0.95, 0.58, 0.49, 0.11, 0.08, gold);
-part(hero, 0, 1.65, -0.13, 1.33, 1.27, 1.29, white, ball);
-part(hero, 0, 1.65, -0.15, 1.37, 0.65, 1.38, dark, ball);
-part(hero, 0, 1.65, -0.13, 0.39, 1.31, 1.33, red, ball);
+const head = new T.Group(),
+  arms = [],
+  feet = [],
+  eyes = [];
+hero.add(head);
+head.position.set(0, 1.76, 0);
+puff(hero, 0, 0.68, 0, 1.23, 1.32, 1);
+puff(hero, 0, 0.52, -0.5, 0.38, 0.38, 0.38);
+puff(head, 0, 0, 0, 2.1, 1.76, 1.64);
+for (const s of [-1, 1]) {
+  puff(head, s * 0.77, 0.62, 0, 0.47, 0.47, 0.38, cocoa);
+  eyes.push(puff(head, s * 0.403, -0.121, 0.755, 0.145, 0.16, 0.098, cocoa));
+  puff(head, s * 0.635, -0.315, 0.574, 0.34, 0.26, 0.09, 0xff899c).rotation.set(
+    0.32,
+    s * 0.55,
+    0,
+    "YXZ",
+  );
+  puff(hero, s * 0.118, 1.014, 0.444, 0.31, 0.22, 0.17, cocoa).rotation.z =
+    s * 0.3;
+  const pivot = new T.Group();
+  pivot.position.set(s * 0.48, 0.86, 0);
+  hero.add(pivot);
+  arms.push(pivot);
+  puff(pivot, s * 0.305, 0, 0, 0.76, 0.36, 0.4);
+  feet.push(puff(hero, 0.326 * s, 0.19, 0.09, 0.46, 0.45, 0.56));
+}
+puff(head, 0, -0.224, 0.81, 0.19, 0.24, 0.05, cocoa);
+puff(head, 0, -0.244, 0.835, 0.125, 0.158, 0.024, 0xff7582);
+for (const s of [-1, 1]) {
+  const arc = new T.QuadraticBezierCurve3(
+    new T.Vector3(0, -0.11, 0.84),
+    new T.Vector3(s * 0.066, -0.207, 0.84),
+    new T.Vector3(s * 0.128, -0.11, 0.827),
+  );
+  head.add(
+    new T.Mesh(
+      new T.TubeGeometry(arc, 10, 0.019, 6),
+      new T.MeshBasicMaterial({ color: cocoa }),
+    ),
+  );
+}
+function pose(time, air = false) {
+  const dance = time !== null,
+    beat = dance ? ((time - 0.04) * Math.PI) / 0.489 : 0;
+  const sway = Math.sin(beat),
+    hop = Math.sin(beat * 2);
+  head.rotation.z = dance ? -0.21 * sway : 0;
+  head.rotation.x = air ? -1.06 : dance ? 0.09 * hop : 0;
+  arms.forEach((arm, i) => {
+    const s = i * 2 - 1;
+    arm.rotation.z = air
+      ? 0
+      : dance
+        ? s * (0.34 + 0.85 * Math.sin(beat + s * 1.17) + 0.25 * hop)
+        : s * -0.54;
+    arm.rotation.y = dance ? -s * 0.48 : 0;
+    feet[i].position.y = 0.19 + (dance ? 0.27 * Math.max(0, s * sway) : 0);
+    feet[i].position.z = dance ? 0.17 + 0.19 * s * sway : 0.09;
+    eyes[i].scale.y = dance && Math.sin(beat * 0.5) > 0.988 ? 0.035 : 0.16;
+  });
+}
+const stage = new T.Scene(),
+  lens = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 30);
+stage.add(sun.clone(), new T.HemisphereLight(0xfffaff, 0xffd7df, 1.6));
+lens.position.z = 10;
+const halo = new T.Mesh(
+  new T.CircleGeometry(1.95, 64),
+  new T.MeshBasicMaterial({ color: 0xffdd94 }),
+);
+stage.add(halo);
+const confetti = Array.from({ length: 74 }, (_, i) =>
+  part(
+    stage,
+    0,
+    0,
+    -2,
+    0.075,
+    0.16,
+    0.05,
+    [0xff6a91, 0xfef5b5, 0x63ffe4, 0xffffff][i % 4],
+  ),
+);
+export function celebrate(time, quiet) {
+  const portrait = innerWidth <= 680 && innerHeight > 520;
+  const h = portrait ? Math.max(8.7, 6100 / innerHeight) : 5.25,
+    w = h * camera.aspect;
+  Object.assign(lens, {
+    left: -w / 2,
+    right: w / 2,
+    top: h / 2,
+    bottom: -h / 2,
+  });
+  lens.updateProjectionMatrix();
+  if (hero.parent !== stage) stage.add(hero);
+  wings.visible = false;
+  trails.forEach((m) => (m.visible = false));
+  const x = portrait ? 0 : w * 0.225,
+    y = portrait ? h * 0.205 : 0;
+  const beat = ((time - 0.04) * Math.PI) / 0.489;
+  const sway = Math.sin(beat),
+    amp = quiet ? 0.22 : 1;
+  pose(time);
+  hero.position.set(
+    x + 0.26 * sway * amp,
+    y - 1.42 + 0.18 * Math.abs(sway) * amp,
+    0,
+  );
+  hero.rotation.set(0, 0.35 * sway * amp, 0.105 * sway * amp);
+  halo.position.set(x, y, -3);
+  confetti.forEach((m, i) => {
+    m.position.set(
+      w * (((i * 0.618) % 1) - 0.5),
+      h * (0.5 - ((i * 0.371 + time * (quiet ? 0.03 : 0.24)) % 1)),
+      -2,
+    );
+    m.rotation.set(time + i, 0, i + time * 3);
+  });
+  stage.background = new T.Color(0x6641ab);
+  renderer.render(stage, lens);
+}
 const wings = part(hero, 0, 0.8, 0.02, 5, 0.19, 1.2, gold, ball);
 const trails = [-1, 1].map((s) =>
-  part(hero, 2 * s, 0.8, 3, 0.08, 0.08, 6, 0xfffcde),
+  part(hero, 2 * s, -2.2, 0, 0.08, 0.08, 6, 0xfffcde),
 );
 const ghost = part(scene, 0, 0, 0, 1.4, 2, 1.4, 0xffffff, ball);
 ghost.material.transparent = true;
@@ -307,17 +424,23 @@ export function render(g, menu, best, quiet) {
     blend = clamp((d + 45) / 65, 0, 1),
     a = track(d),
     dx = track(d + 10).x - a.x;
+  if (hero.parent !== scene) scene.add(hero);
+  pose(null, air);
   hero.position.set(x, y - 0.53 + blend * 0.6, -d);
   hero.rotation.set(
-    -blend * 1.35 + Math.atan(g.w / v),
+    blend * 1.35 - Math.atan(g.w / v),
     -Math.atan(dx / 10),
     -g.l * (air ? 1 : 0.036),
     "YXZ",
   );
+  if (menu) hero.rotation.set(-0.6, -0.21, 0.06, "YXZ");
+  else hero.rotation.y += Math.PI;
   wings.visible = air;
   wings.scale.x = 5 * blend;
   for (let trail of trails) {
     trail.visible = air && !quiet;
+    trail.position.y = g.boost ? -7.7 : -1.7;
+    trail.rotation.x = Math.PI / 2;
     trail.scale.z = g.boost ? 17 : 5;
   }
   shadow.visible = !air;

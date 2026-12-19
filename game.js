@@ -1,5 +1,5 @@
 import { start, step, action, dt, clamp } from "./sim.mjs";
-import { render, reset, world } from "./view.js";
+import { celebrate, render, reset, world } from "./view.js";
 const $ = (s) => document.querySelector(s),
   menu = $("main"),
   hud = $("aside"),
@@ -77,7 +77,22 @@ function notify(k) {
 function launch() {
   return g.jump == null ? "Auto" : words()[Math.round(g.jump * 3)];
 }
+let song, source, volume, started, clock, duration;
+function victory() {
+  clock = ctx && ctx.state === "running" ? ctx : null;
+  started = clock ? clock.currentTime : performance.now() / 1000;
+  duration = song?.duration ?? 8.07;
+  if (!clock || !song) return;
+  source = clock.createBufferSource();
+  source.buffer = song;
+  volume = clock.createGain();
+  volume.gain.value = sound ? 0.8 : 0;
+  source.connect(volume).connect(clock.destination);
+  source.start(started);
+}
 function init() {
+  source?.stop();
+  source = null;
   key = daily
     ? Number(new Date().toISOString().slice(0, 10).replaceAll("-", ""))
     : 42;
@@ -100,6 +115,12 @@ function play() {
   try {
     ctx ??= new AudioContext();
     ctx.resume();
+    if (!song)
+      fetch("./bubu.mp3")
+        .then((r) => r.arrayBuffer())
+        .then((data) => ctx.decodeAudioData(data))
+        .then((buffer) => (song = buffer))
+        .catch(console.warn);
   } catch {}
   mode = "run";
   tone(440);
@@ -112,6 +133,7 @@ function ui() {
   const run = mode === "run",
     home = mode === "home",
     end = mode === "end";
+  menu.classList.toggle("victory", end && record);
   keys = {};
   finger = null;
   sx = sy = 0;
@@ -139,6 +161,7 @@ function ui() {
   };
   $("#sound").onclick = () => {
     save("sound", (sound = !sound));
+    if (volume) volume.gain.value = sound ? 0.8 : 0;
     ui();
   };
   $("#motion").onclick = () => {
@@ -359,11 +382,19 @@ function frame(now) {
         save(key, best);
       }
       mode = "end";
-      tone(146, 0.7);
+      if (record) victory();
+      else tone(146, 0.7);
       ui();
     }
   } else acc = 0;
-  if (run || !menu.dataset.drawn) {
+  if (mode === "end" && record) {
+    const elapsed =
+      (clock ? clock.currentTime : performance.now() / 1000) - started;
+    if (elapsed < duration || !menu.dataset.drawn) {
+      celebrate(Math.min(elapsed, duration), quiet);
+      menu.dataset.drawn = 1;
+    }
+  } else if (run || !menu.dataset.drawn) {
     menu.dataset.drawn = 1;
     render(g, mode === "home", best, quiet);
   }

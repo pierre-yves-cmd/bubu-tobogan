@@ -206,6 +206,32 @@
         top: 34%;
       }
     }
+    @media (max-width: 680px) and (min-height: 521px) {
+      main.victory {
+        gap: 5px;
+        font-size: clamp(11px, 1.8vh, 15px);
+        padding-bottom: 3vh;
+      }
+      main.victory h2 {
+        font-size: 5vh;
+      }
+      main.victory button {
+        padding-block: 5px;
+      }
+      main.victory p {
+        line-height: 1.28;
+      }
+    }
+    @media (max-height: 520px) {
+      main.victory {
+        gap: 4px;
+        font-size: 11px;
+      }
+      main.victory p {
+        max-width: 48vw;
+        line-height: 1.2;
+      }
+    }
   </style>
   <body>
     <main id="menu">HYPERSLIDE · WebGL…</main>
